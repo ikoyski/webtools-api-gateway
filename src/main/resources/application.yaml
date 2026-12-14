@@ -1,9 +1,16 @@
 spring:
+  application:
+    name: webtools-api-gateway
+
+---
+# Local development for OpenVSCode on dev-pve.
+# This document is active only when no explicit profile is selected.
+spring:
   config:
+    activate:
+      on-profile: default
     import: "optional:configserver:http://localhost:8089"
   cloud:
     config:
       username: user
       password: password
-  application:
-    name: webtools-api-gateway

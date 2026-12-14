@@ -8,7 +8,6 @@ Guidance for working in **webtools-api-gateway**: a Spring Cloud Gateway (reacti
 ./mvnw clean verify                  # full build (CI uses `mvn -B clean verify`)
 ./mvnw clean package -DskipTests     # jar only (target/webtools-api-gateway-0.0.1-SNAPSHOT.jar)
 ./mvnw spring-boot:run               # run, default profile
-./mvnw spring-boot:run -Dspring-boot.run.profiles=private
 ./mvnw test                          # run gateway tests
 docker compose up -d redis           # local Redis for the rate limiter
 ```
@@ -52,8 +51,9 @@ Homelab Management MCP is not a Gateway route. It is independently exposed throu
 
 ## Config and profiles
 
-- `application.yaml`: default; Config Server at `localhost:8089`, hardcoded `user`/`password` (local dev only).
-- `application-public.yaml` / `application-private.yaml`: identical; use `CONFIG_SERVER_URL`, `CONFIG_USER`, `CONFIG_PASSWORD`. Dockerfile activates `private`.
+- `application.yaml`: local dev-pve defaults; the localhost:8089 Config Server import is restricted to the `default` profile.
+- `application-homelab.yaml`: production Config Server at `http://webtools-config-server:8189`; production Compose supplies Config Server credentials and selects the remote `homelab` profile. The Dockerfile activates `homelab`.
+- `application-public.yaml`: public/Render Config Server endpoint and credentials from `CONFIG_SERVER_URL`, `CONFIG_USER` and `CONFIG_PASSWORD`; `Dockerfile.render` activates `public`.
 - App name: `webtools-api-gateway`. Do not put secrets or real URLs in these files.
 
 ## Conventions
