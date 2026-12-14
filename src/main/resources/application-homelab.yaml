@@ -1,0 +1,4 @@
+# Production configuration for the homelab deployment on prod-pve.
+spring:
+  config:
+    import: "configserver:http://webtools-config-server:8189"
