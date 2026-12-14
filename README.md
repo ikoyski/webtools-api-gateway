@@ -68,9 +68,9 @@ src/main/java/com/ikoyski/webtools/apigateway/
 └── filter/AuthenticationFilter.java       # JWT gateway filter factory
 
 src/main/resources/
-├── application.yaml                       # default profile: local Config Server
-├── application-public.yaml                # Config Server from env vars
-└── application-private.yaml               # Config Server from env vars
+├── application.yaml                       # default profile: local dev Config Server
+├── application-homelab.yaml               # prod-pve Config Server
+└── application-public.yaml                # public/Render Config Server from env vars
 
 Dockerfile · docker-compose.yml            # image build; local Redis
 Jenkinsfile · .github/workflows/maven.yml  # CI/CD
@@ -104,17 +104,17 @@ With no profile set, the gateway looks for a Config Server at `http://localhost:
 
 | Profile | Config Server URL | Credentials |
 |---|---|---|
-| *(default)* | `http://localhost:8089` | `user` / `password` (hardcoded, local dev only) |
-| `public` | `$CONFIG_SERVER_URL` | `$CONFIG_USER` / `$CONFIG_PASSWORD` |
-| `private` | `$CONFIG_SERVER_URL` | `$CONFIG_USER` / `$CONFIG_PASSWORD` |
+| *(default)* | `http://localhost:8089` | `user` / `password` (local development on dev-pve only; Config Server import is restricted to the `default` profile) |
+| `homelab` | `http://webtools-config-server:8189` | `SPRING_CLOUD_CONFIG_USERNAME` / `SPRING_CLOUD_CONFIG_PASSWORD` from production Compose |
+| `public` | `$CONFIG_SERVER_URL` | `$CONFIG_USER` / `$CONFIG_PASSWORD` (Render/public deployment) |
 
-`public` and `private` are currently identical; they differ only in which environment you supply. The Docker image activates `private`.
+The production Dockerfile activates `homelab` and loads `application-homelab.yaml`. The Render-specific `Dockerfile.render` activates `public` and loads `application-public.yaml`.
 
 ```bash
 export CONFIG_SERVER_URL=https://config.example.internal
 export CONFIG_USER=...
 export CONFIG_PASSWORD=...
-./mvnw spring-boot:run -Dspring-boot.run.profiles=private
+./mvnw spring-boot:run -Dspring-boot.run.profiles=public
 ```
 
 ### Properties expected from the Config Server
@@ -184,7 +184,7 @@ docker run --rm -p 8190:8190 \
   webtools-api-gateway
 ```
 
-- The image (`eclipse-temurin:21-jre-jammy`) copies `target/*.jar` and runs with `-Dspring.profiles.active=private`.
+- The production image (`eclipse-temurin:21-jre-jammy`) copies `target/*.jar` and runs with `-Dspring.profiles.active=homelab`. It loads `application-homelab.yaml`; production Compose supplies Config Server credentials and selects the remote `homelab` profile. The Render-specific `Dockerfile.render` remains on `public`.
 - The Dockerfile `EXPOSE`s `8080`, but the actual listening port is whatever `server.port` the Config Server provides (the Kubernetes manifest uses `8190`). Publish the port that matches your config.
 - `docker-compose.yml` only provides Redis (`redis:7-alpine` on `6379`); it does not run the gateway.
 
