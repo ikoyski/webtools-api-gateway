@@ -1,4 +1,4 @@
-# Webtools API Gateway
+# Webtools API Gateway 
 
 Reactive edge gateway for the Webtools microservice ecosystem, built on **Spring Cloud Gateway** (WebFlux / Netty). It is the single public entry point: it authenticates callers with access tokens issued by the auth server, rate-limits (per client IP on public routes, per user on authenticated ones), routes to downstream services discovered through Eureka, and degrades gracefully when a service is down.
 
