@@ -177,12 +177,10 @@ The audience must exactly match the resource URI assigned to the Kanban OAuth cl
 
 ```bash
 ./mvnw clean package -DskipTests
-docker build -t webtools-api-gateway .
-
-docker run --rm -p 8190:8190 \
-  -e CONFIG_SERVER_URL=... -e CONFIG_USER=... -e CONFIG_PASSWORD=... \
-  webtools-api-gateway
+docker build -t ikoyski/webtools-api-gateway:latest .
 ```
+
+The production homelab container is launched through the Compose service in `myhomelab/pve/prod-pve`, which provides the Config Server credentials, remote `homelab` profile and shared Docker network. Do not run the homelab image with only the public-profile `CONFIG_SERVER_URL` variables. For Render, use `Dockerfile.render` and the `public` profile.
 
 - The production image (`eclipse-temurin:21-jre-jammy`) copies `target/*.jar` and runs with `-Dspring.profiles.active=homelab`. It loads `application-homelab.yaml`; production Compose supplies Config Server credentials and selects the remote `homelab` profile. The Render-specific `Dockerfile.render` remains on `public`.
 - The Dockerfile `EXPOSE`s `8080`, but the actual listening port is whatever `server.port` the Config Server provides (the Kubernetes manifest uses `8190`). Publish the port that matches your config.
@@ -190,7 +188,7 @@ docker run --rm -p 8190:8190 \
 
 ## CI/CD
 
-**GitHub Actions** (`.github/workflows/maven.yml`): on push or pull request to `master`, sets up JDK 21, runs `mvn -B clean verify`, then logs in to Docker Hub and pushes `ikoyski/webtools-api-gateway:latest`. Requires the `DOCKER_USERNAME` and `DOCKER_PASSWORD` secrets.
+**GitHub Actions** (`.github/workflows/maven.yml`): on push or pull request to `master`, sets up JDK 21 and runs `mvn -B clean verify`. Docker Hub login and image build/push run only on pushes to `master`, publishing `ikoyski/webtools-api-gateway:latest`. Requires the `DOCKER_USERNAME` and `DOCKER_PASSWORD` secrets.
 
 **Jenkins** (`Jenkinsfile`): checks out `master`, runs `mvn clean install`, builds and pushes the same `:latest` image, then copies `Deploy-webtools-api-gateway-private.yaml` to the Kubernetes host over SSH and runs `kubectl apply -f`. Requires the Jenkins credentials `Dockerhub-Credentials`, `K8s-Host-IP` and `K8s-Host-User-With-Key`.
 
