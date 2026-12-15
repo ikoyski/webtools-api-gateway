@@ -207,3 +207,11 @@ The production homelab container is launched through the Compose service in `myh
 - **Downstream exposure.** Services behind the gateway must not be directly reachable from untrusted networks, or the identity headers can be forged.
 - **Secrets.** Config Server credentials must never be committed. There is no signing secret in the gateway: it only holds the auth server's public keys. The default profile's `user` / `password` is for local development only.
 - **Token claims.** `uid` is the central identity UUID (same as `sub`), not an application-specific user ID. Email is required; name and picture are optional. A token missing uid/email, with a wrong issuer/signature/audience, or expired gets a `401`. Routes configured with read/write scopes return `403 insufficient_scope` when the required scope is absent.
+
+## Homelab deployment context
+
+This repository owns the reactive Webtools API Gateway. In the homelab it is the edge for the Kanban API and Kanban MCP paths, performs JWT/resource checks and routes to downstream services.
+
+Private deployment owner: `ikoyski/myhomelab`, `pve/prod-pve/`; public ingress and local Caddy route are maintained there.
+
+The application repository owns implementation and tests; the private homelab repository owns the deployment definition, host assignment, published ports, Caddy/Cloudflare routes, persistent volumes and operational runbooks. Read `ikoyski/myhomelab/docs/agent-start-here.md` and `docs/repository-catalog.md` there, then inspect the target guest's Compose/Caddy/configuration before operating. If you lack access to that private repository, do not infer private addresses, ports, routes, mounts, credentials or live health. Do not duplicate private allowlists, OAuth client details, tokens, certificates or host mappings into this repository.

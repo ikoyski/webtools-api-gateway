@@ -82,3 +82,7 @@ Homelab Management MCP is not a Gateway route. It is independently exposed throu
 - Jenkins (`Jenkinsfile`): build → push same `:latest` image → SCP `Deploy-webtools-api-gateway-private.yaml` to the K8s host and `kubectl apply`.
 - Kubernetes: 1 replica, NodePort `8190`, `imagePullPolicy: Always`; no probes, limits, or env vars defined (config-server credentials must be supplied separately).
 - Changes to the image tag, port, or required env vars must be updated in the Dockerfile, the Deployment YAML, and both pipelines.
+
+## Homelab deployment context
+
+Before changing deployment, routing, profiles, environment variables, secrets, persistence or monitoring, read the private `ikoyski/myhomelab` repository's `docs/agent-start-here.md` and `docs/repository-catalog.md`, then inspect `pve/prod-pve/docker-compose.yaml`, the applicable Caddy and Config Server files, and live state. This repository is the application source, not proof of a running deployment. Never guess private host/port/mount/secret values or claim the service is healthy from CI alone. Keep the Homelab MCP OAuth resource and identity boundary separate from Kanban API/MCP integration.
